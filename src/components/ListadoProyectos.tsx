@@ -12,7 +12,7 @@ import {
   updateDisenoAction,
   updateProyectoAction,
 } from "@/app/actions";
-import { TIPOS_MATERIAL, labelTipoMaterial } from "@/lib/materiales";
+import { TIPOS_MATERIAL, getTipoMaterial, labelTipoMaterial } from "@/lib/materiales";
 import { labelTipoPrecio } from "@/lib/tipos-precio";
 import { ConfirmDialog } from "./ConfirmDialog";
 
@@ -74,6 +74,7 @@ export function ListadoProyectos({
   const [editProyectoId, setEditProyectoId] = useState<string | null>(null);
   const [editDisenoId, setEditDisenoId] = useState<string | null>(null);
   const [addDisenoProyectoId, setAddDisenoProyectoId] = useState<string | null>(null);
+  const [tipoMaterialNuevo, setTipoMaterialNuevo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [confirmacion, setConfirmacion] = useState<Confirmacion | null>(null);
@@ -252,9 +253,12 @@ export function ListadoProyectos({
                         <button
                           type="button"
                           onClick={() =>
-                            setAddDisenoProyectoId(
-                              addDisenoProyectoId === p.id ? null : p.id
-                            )
+                            {
+                              setAddDisenoProyectoId(
+                                addDisenoProyectoId === p.id ? null : p.id
+                              );
+                              setTipoMaterialNuevo("");
+                            }
                           }
                           className="rounded-md border border-[var(--accent)] px-3 py-2 text-sm font-semibold text-[var(--accent)]"
                         >
@@ -281,6 +285,7 @@ export function ListadoProyectos({
                           return;
                         }
                         setAddDisenoProyectoId(null);
+                        setTipoMaterialNuevo("");
                         router.refresh();
                       });
                     }}
@@ -303,7 +308,8 @@ export function ListadoProyectos({
                       <select
                         name="tipoMaterial"
                         required
-                        defaultValue=""
+                        value={tipoMaterialNuevo}
+                        onChange={(e) => setTipoMaterialNuevo(e.target.value)}
                         className="rounded-md border border-[var(--line)] px-2.5 py-1.5"
                       >
                         <option value="" disabled>
@@ -316,6 +322,18 @@ export function ListadoProyectos({
                         ))}
                       </select>
                     </div>
+                    {getTipoMaterial(tipoMaterialNuevo) && (
+                      <div className="rounded-md border border-[var(--accent)]/25 bg-[var(--accent)]/5 px-3 py-2 text-xs">
+                        <p className="font-semibold text-[var(--accent)]">
+                          Medidas necesarias:{" "}
+                          {getTipoMaterial(tipoMaterialNuevo)?.identificacion}
+                        </p>
+                        <p className="mt-0.5 text-[var(--muted)]">
+                          {getTipoMaterial(tipoMaterialNuevo)?.leyenda} Ejemplo:{" "}
+                          {getTipoMaterial(tipoMaterialNuevo)?.ejemplo}
+                        </p>
+                      </div>
+                    )}
                     <div className="grid gap-2 sm:grid-cols-3">
                       <input
                         name="material"
@@ -331,7 +349,11 @@ export function ListadoProyectos({
                       <input
                         name="medidas"
                         required
-                        placeholder="Medidas"
+                        placeholder={
+                          getTipoMaterial(tipoMaterialNuevo)
+                            ? `Medidas (${getTipoMaterial(tipoMaterialNuevo)?.identificacion})`
+                            : "Medidas"
+                        }
                         className="rounded-md border border-[var(--line)] px-2.5 py-1.5"
                       />
                     </div>

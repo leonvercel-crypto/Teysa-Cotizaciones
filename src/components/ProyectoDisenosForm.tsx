@@ -270,11 +270,14 @@ export function ProyectoDisenosForm() {
               </div>
 
               {tipo && (
-                <p className="mt-1.5 text-xs text-[var(--muted)]">
-                  <span className="font-medium text-[var(--accent)]">{tipo.identificacion}</span>
-                  {" · Ej: "}
-                  {tipo.ejemplo}
-                </p>
+                <div className="mt-2 rounded-md border border-[var(--accent)]/25 bg-[var(--accent)]/5 px-3 py-2 text-xs">
+                  <p className="font-semibold text-[var(--accent)]">
+                    Medidas necesarias: {tipo.identificacion}
+                  </p>
+                  <p className="mt-0.5 text-[var(--muted)]">
+                    {tipo.leyenda} Ejemplo: {tipo.ejemplo}
+                  </p>
+                </div>
               )}
 
               <div className="mt-2 grid gap-2 sm:grid-cols-12">
