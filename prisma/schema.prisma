@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rol {
+  VENTAS
+  COMPRAS
+  MATERIALES
+}
+
+enum TipoMaterial {
+  PLACA
+  PLACA_ROLLO
+  SOLERA
+  REDONDO
+  CUADRADO
+  HEXAGONO
+  ANGULO_IGUAL
+  ANGULO_DESIGUAL
+  CANAL_CPS
+  VIGA_IPR
+  VIGA_IPS
+  HSS_CUADRADO
+  HSS_RECTANGULAR
+  PTR_CUADRADO
+  PTR_RECTANGULAR
+  TUBO_MECANICO
+  TUBO_CEDULA
+  POLIN_C
+  POLIN_Z
+  LAMINA
+  OTRO
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  rol          Rol
+  createdAt    DateTime @default(now())
+
+  proyectos    Proyecto[]
+  disenos      Diseno[]
+  cotizaciones CotizacionProveedor[]
+}
+
+model Proyecto {
+  id            String   @id @default(cuid())
+  cliente       String
+  nombre        String
+  fechaRegistro DateTime @default(now())
+  createdById   String
+  createdBy     User     @relation(fields: [createdById], references: [id])
+
+  disenos       Diseno[]
+
+  @@index([cliente])
+  @@index([nombre])
+  @@index([fechaRegistro])
+}
+
+model Diseno {
+  id                  String       @id @default(cuid())
+  proyectoId          String
+  proyecto            Proyecto     @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  numeroParte         String
+  descripcion         String
+  tipoMaterial        TipoMaterial
+  material            String
+  materialOpcional    String?
+  medidas             String
+  dibujoPath          String?
+  dibujoNombre        String?
+  solicitado          Boolean      @default(false)
+  numeroRequisicion   String?
+  certificadoPath     String?
+  certificadoNombre   String?
+  fechaRegistro       DateTime     @default(now())
+  createdById         String
+  createdBy           User         @relation(fields: [createdById], references: [id])
+
+  cotizaciones        CotizacionProveedor[]
+
+  @@index([numeroParte])
+  @@index([tipoMaterial])
+  @@index([fechaRegistro])
+  @@index([proyectoId])
+  @@index([solicitado])
+}
+
+enum TipoPrecio {
+  POR_KILO
+  POR_PIEZA
+  POR_METRO
+  POR_TONELADA
+  GLOBAL
+}
+
+model CotizacionProveedor {
+  id                  String     @id @default(cuid())
+  disenoId            String
+  diseno              Diseno     @relation(fields: [disenoId], references: [id], onDelete: Cascade)
+  proveedor           String
+  precio              Decimal    @db.Decimal(12, 2)
+  tipoPrecio          TipoPrecio @default(POR_PIEZA)
+  notas               String?
+  justificacionCambio String?
+  fechaRegistro       DateTime   @default(now())
+  createdById         String
+  createdBy           User       @relation(fields: [createdById], references: [id])
+
+  @@index([proveedor])
+  @@index([disenoId])
+  @@index([fechaRegistro])
+}
